@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap">
+<style>body{margin:0;background:#f5f6f7;font-family:'IBM Plex Sans',system-ui,sans-serif;color:#1d2d3e}a{color:#0064d9}a:hover{color:#0040b0}button{font-family:inherit}button:focus-visible,input:focus-visible{outline:2px solid #0070f2;outline-offset:2px}</style>
+</helmet>
+<div style="display:flex;flex-direction:column;min-height:100vh;background:#f5f6f7;color:#1d2d3e;font:400 14px/1.4 'IBM Plex Sans',system-ui,sans-serif">
+
+<header style="height:48px;flex:none;background:#1d2d3e;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:16px;position:sticky;top:0;z-index:40">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div style="width:28px;height:28px;background:#0070f2;border-radius:6px;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg></div>
+    <span style="font:600 16px 'IBM Plex Sans',sans-serif">ThreatPulse</span>
+    <span style="color:#a9b4c0;font:400 13px 'IBM Plex Sans',sans-serif;border-left:1px solid #4a5b6d;padding-left:12px">Automated Cyber Threat Intelligence Platform</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px;font:500 13px 'IBM Plex Sans',sans-serif">
+    <span style="background:#2dbd6e;color:#fff;padding:2px 10px;border-radius:12px;font-weight:600">Live data</span>
+    <span style="color:#d5dbe1">CISA KEV · NVD · MITRE ATT&amp;CK · abuse.ch</span>
+    <span style="display:flex;align-items:center;gap:8px;border-left:1px solid #4a5b6d;padding-left:16px"><span style="width:8px;height:8px;border-radius:50%;background:#2dbd6e;display:inline-block"></span>Auto collection · next run <b style="font-variant-numeric:tabular-nums">{{ countdown }}</b></span>
+    <button onClick="{{ signOut }}" style="display:flex;align-items:center;gap:10px;border:0;border-left:1px solid #4a5b6d;background:transparent;color:#fff;padding:0 0 0 16px;height:32px;cursor:pointer;font:500 13px 'IBM Plex Sans',sans-serif"><span style="width:28px;height:28px;border-radius:50%;background:#0070f2;display:flex;align-items:center;justify-content:center;font-weight:600">{{ initial }}</span>Sign out</button>
+  </div>
+</header>
+
+<div style="display:grid;grid-template-columns:232px minmax(0,1fr);flex:1;min-height:0">
+<aside style="background:#fff;border-right:1px solid #d9d9d9;padding:12px 8px;position:sticky;top:48px;height:calc(100vh - 48px);box-sizing:border-box;display:flex;flex-direction:column;gap:2px">
+  <sc-for list="{{ nav }}" as="n" hint-placeholder-count="8">
+    <button onClick="{{ n.go }}" style="{{ n.style }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="{{ n.icon }}"></path></svg><span>{{ n.label }}</span></button>
+  </sc-for>
+  <div style="margin-top:auto;padding:12px;border-top:1px solid #e5e5e5;font:400 12px/1.6 'IBM Plex Sans',sans-serif;color:#556b82"><div style="font-weight:600;color:#1d2d3e;margin-bottom:2px">Data sources</div>CISA KEV<br>NVD<br>MITRE ATT&amp;CK<br>abuse.ch Feodo Tracker</div>
+</aside>
+
+<main style="min-width:0">
+
+<!-- DASHBOARD -->
+<sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+<section style="padding:20px 24px 32px;display:flex;flex-direction:column;gap:16px">
+  <div>
+    <div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">Home / Dashboard</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:4px"><h1 style="font:600 24px/1.2 'IBM Plex Sans',sans-serif;margin:0">Dashboard</h1><span style="background:#e8f1fd;color:#0040b0;border-radius:4px;padding:2px 8px;font:600 12px 'IBM Plex Sans',sans-serif">F1 · Automated threat collection</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+    <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+      <button onClick="{{ s.go }}" style="text-align:left;background:#fff;border:1px solid #d9d9d9;border-radius:8px;padding:16px 18px;box-shadow:0 1px 2px rgba(29,45,62,.06);cursor:pointer;color:#1d2d3e" style-hover="border-color:#0070f2">
+        <div style="font:600 13px 'IBM Plex Sans',sans-serif;color:#556b82">{{ s.label }}</div>
+        <div style="font:300 40px/1.15 'IBM Plex Sans',sans-serif;margin-top:8px">{{ s.value }}</div>
+        <div style="font:400 12px 'IBM Plex Sans',sans-serif;color:#556b82;margin-top:2px">{{ s.note }}</div>
+      </button>
+    </sc-for>
+  </div>
+  <div style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);overflow:hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #e5e5e5"><h2 style="font:600 16px 'IBM Plex Sans',sans-serif;margin:0">Collection status</h2><span style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">Runs on a schedule. No manual step.</span></div>
+    <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid #e5e5e5">
+      <sc-for list="{{ pipeline }}" as="p" hint-placeholder-count="6">
+        <div style="padding:14px 16px;border-right:1px solid #e5e5e5">
+          <div style="font:600 11px 'IBM Plex Sans',sans-serif;color:#556b82;letter-spacing:.04em">{{ p.step }}</div>
+          <div style="font:600 15px 'IBM Plex Sans',sans-serif;margin-top:4px">{{ p.name }}</div>
+          <div style="font:400 13px/1.35 'IBM Plex Sans',sans-serif;color:#556b82;margin-top:2px">{{ p.role }}</div>
+          <div style="margin-top:8px;font:600 12px 'IBM Plex Sans',sans-serif;color:#0a6a3a;display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#2dbd6e;display:inline-block"></span>{{ p.status }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font:400 14px 'IBM Plex Sans',sans-serif">
+      <thead><tr style="text-align:left;background:#fafafa;color:#556b82;font:600 13px 'IBM Plex Sans',sans-serif"><th style="padding:10px 18px">Source</th><th>Last run</th><th>Status</th><th>Records ingested</th><th>Raw data</th></tr></thead>
+      <tbody>
+        <sc-for list="{{ srcRows }}" as="r" hint-placeholder-count="3">
+          <tr style="border-top:1px solid #e5e5e5;height:44px"><td style="padding:0 18px;font-weight:600">{{ r.name }}</td><td style="font-variant-numeric:tabular-nums">{{ r.last }}</td><td><span style="{{ r.statusStyle }}">● {{ r.status }}</span></td><td style="font-variant-numeric:tabular-nums">{{ r.count }}</td><td>Neon Postgres</td></tr>
+        </sc-for>
+      </tbody>
+    </table>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start">
+    <div style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid #e5e5e5"><h2 style="font:600 16px 'IBM Plex Sans',sans-serif;margin:0">Live threat feed <span style="font:600 12px 'IBM Plex Sans',sans-serif;color:#0a6a3a;margin-left:8px">● Updating</span></h2>
+        <div style="display:inline-flex;border:1px solid #89919a;border-radius:6px;overflow:hidden"><sc-for list="{{ feedSeg }}" as="o" hint-placeholder-count="6"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></div>
+      <sc-for list="{{ feed }}" as="f" hint-placeholder-count="8">
+        <div style="display:grid;grid-template-columns:72px 70px minmax(0,1fr) auto;gap:12px;align-items:center;padding:0 18px;min-height:46px;border-top:1px solid #eef0f2;font:400 14px 'IBM Plex Sans',sans-serif">
+          <span style="font-variant-numeric:tabular-nums;color:#556b82">{{ f.time }}</span>
+          <span style="font:600 12px 'IBM Plex Sans',sans-serif;color:#556b82">{{ f.kind }}</span>
+          <span><b style="font-weight:600">{{ f.text }}</b> <span style="color:#556b82">· {{ f.source }}</span> <span style="{{ f.newStyle }}">{{ f.newLabel }}</span></span>
+          <span style="{{ f.sevStyle }}">{{ f.sevGlyph }} {{ f.sevLabel }}</span>
+        </div>
+      </sc-for>
+      <sc-if value="{{ noFeed }}" hint-placeholder-val="{{ false }}"><div style="padding:24px 18px;color:#556b82">No items of this type yet.</div></sc-if>
+    </div>
+    <div style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #e5e5e5"><h2 style="font:600 16px 'IBM Plex Sans',sans-serif;margin:0">Critical alerts</h2><button onClick="{{ goAlerts }}" style="background:none;border:0;color:#0064d9;font:600 13px 'IBM Plex Sans',sans-serif;cursor:pointer;padding:0">View all</button></div>
+      <sc-for list="{{ topAlerts }}" as="a" hint-placeholder-count="4">
+        <div onClick="{{ a.detail }}" style="padding:12px 18px;border-top:1px solid #eef0f2;cursor:pointer" style-hover="background:#f5f6f7">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="{{ a.sevStyle }}">{{ a.sevGlyph }} {{ a.sevLabel }}</span><span style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">{{ a.time }}</span></div>
+          <div style="font:600 14px/1.35 'IBM Plex Sans',sans-serif;margin-top:8px">{{ a.title }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+</sc-if>
+
+<!-- CVE -->
+<sc-if value="{{ isCve }}" hint-placeholder-val="{{ false }}">
+<section style="padding:20px 24px 32px;display:flex;flex-direction:column;gap:16px">
+  <div>
+    <div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">Home / CVE tracker</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:4px"><h1 style="font:600 24px/1.2 'IBM Plex Sans',sans-serif;margin:0">CVE and vulnerability tracker</h1><span style="background:#e8f1fd;color:#0040b0;border-radius:4px;padding:2px 8px;font:600 12px 'IBM Plex Sans',sans-serif">F2 · Live CVE and vulnerability tracking</span></div>
+    <div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82;margin-top:6px">Records from NVD and CISA KEV, newest first. Select a row for details.</div>
+  </div>
+  <div style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);overflow:hidden">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-bottom:1px solid #e5e5e5">
+      <input value="{{ cveQ }}" onInput="{{ onCveQ }}" placeholder="Filter by CVE ID or description" style="height:34px;border:1px solid #89919a;border-radius:6px;padding:0 12px;font:400 14px 'IBM Plex Sans',sans-serif;width:280px;box-sizing:border-box">
+      <div style="display:inline-flex;border:1px solid #89919a;border-radius:6px;overflow:hidden"><sc-for list="{{ cveSevSeg }}" as="o" hint-placeholder-count="5"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+      <label style="display:flex;align-items:center;gap:8px;font:500 13px 'IBM Plex Sans',sans-serif;cursor:pointer"><input type="checkbox" checked="{{ kevOnly }}" onChange="{{ onKev }}" style="width:16px;height:16px;accent-color:#0070f2">CISA KEV only</label>
+      <span style="margin-left:auto;font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">{{ cveCount }} shown</span>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font:400 14px 'IBM Plex Sans',sans-serif">
+      <thead><tr style="text-align:left;background:#fafafa;color:#556b82;font:600 13px 'IBM Plex Sans',sans-serif;border-bottom:1px solid #d9d9d9"><th style="padding:12px 18px">CVE ID</th><th>Description</th><th>Severity</th><th>CVSS (NVD)</th><th>CISA KEV</th><th>Published</th><th></th></tr></thead>
+      <tbody>
+        <sc-for list="{{ cves }}" as="c" hint-placeholder-count="10">
+          <tr onClick="{{ c.detail }}" style="border-top:1px solid #eef0f2;height:52px;cursor:pointer" style-hover="background:#f5f6f7">
+            <td style="padding:0 12px 0 18px;font-weight:600;white-space:nowrap">{{ c.id }}</td>
+            <td style="padding-right:16px">{{ c.desc }}</td>
+            <td style="padding-right:16px"><span style="{{ c.sevStyle }}">{{ c.sevGlyph }} {{ c.sevLabel }}</span></td>
+            <td style="font-variant-numeric:tabular-nums;font-weight:600">{{ c.cvss }}</td>
+            <td style="font-weight:600">{{ c.kevLabel }}</td>
+            <td style="font-variant-numeric:tabular-nums;white-space:nowrap">{{ c.pub }}</td>
+            <td style="text-align:right;padding-right:18px"><button onClick="{{ c.open }}" style="{{ c.btnStyle }}">{{ c.btnLabel }}</button></td>
+          </tr>
+        </sc-for>
+      </tbody>
+    </table>
+    <sc-if value="{{ noCves }}" hint-placeholder-val="{{ false }}"><div style="padding:28px 18px;color:#556b82">No CVE matches the filters.</div></sc-if>
+  </div>
+</section>
+</sc-if>
+
+<!-- ALERTS -->
+<sc-if value="{{ isAlerts }}" hint-placeholder-val="{{ false }}">
+<section style="padding:20px 24px 32px;display:flex;flex-direction:column;gap:16px">
+  <div>
+    <div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">Home / Critical alerts</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:4px"><h1 style="font:600 24px/1.2 'IBM Plex Sans',sans-serif;margin:0">Critical threat alerts</h1><span style="background:#e8f1fd;color:#0040b0;border-radius:4px;padding:2px 8px;font:600 12px 'IBM Plex Sans',sans-serif">F3 · Critical threat alerts</span></div>
+    <div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82;margin-top:6px">An alert is raised when a CVE is added to CISA KEV, a new CVE has CVSS 9.0 or higher, or a botnet C2 server is online. Select an alert for details.</div>
+  </div>
+  <div style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);overflow:hidden">
+    <div style="display:flex;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid #e5e5e5"><span style="font:600 13px 'IBM Plex Sans',sans-serif">Severity</span><div style="display:inline-flex;border:1px solid #89919a;border-radius:6px;overflow:hidden"><sc-for list="{{ alertSeg }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div><span style="margin-left:auto;font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">{{ alertCount }} alerts</span></div>
+    <sc-for list="{{ alerts }}" as="a" hint-placeholder-count="8">
+      <div onClick="{{ a.detail }}" style="display:grid;grid-template-columns:130px 110px minmax(0,1fr) 120px 140px;gap:16px;align-items:center;padding:14px 18px;border-top:1px solid #eef0f2;font:400 14px 'IBM Plex Sans',sans-serif;cursor:pointer" style-hover="background:#f5f6f7">
+        <span style="{{ a.sevStyle }};justify-self:start">{{ a.sevGlyph }} {{ a.sevLabel }}</span>
+        <span style="font-variant-numeric:tabular-nums"><b style="font-weight:600">{{ a.time }}</b><br><span style="color:#556b82;font-size:12px">{{ a.ago }}</span></span>
+        <span><b style="font-weight:600;font-size:15px">{{ a.title }}</b><br><span style="color:#556b82">{{ a.related }}</span></span>
+        <span style="font-weight:500;color:#556b82">In portal</span>
+        <button onClick="{{ a.open }}" style="background:#fff;border:1px solid #0070f2;color:#0064d9;border-radius:6px;padding:7px 12px;font:600 13px 'IBM Plex Sans',sans-serif;cursor:pointer">Open in graph</button>
+      </div>
+    </sc-for>
+  </div>
+</section>
+</sc-if>
+
+<!-- GRAPH -->
+<sc-if value="{{ isGraph }}" hint-placeholder-val="{{ false }}">
+<section style="padding:20px 24px 24px;display:flex;flex-direction:column;gap:12px;height:calc(100vh - 48px);box-sizing:border-box">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex:none">
+    <div>
+      <div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">Home / Threat graph</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:4px"><h1 style="font:600 24px/1.2 'IBM Plex Sans',sans-serif;margin:0">Threat relationship graph</h1><span style="background:#e8f1fd;color:#0040b0;border-radius:4px;padding:2px 8px;font:600 12px 'IBM Plex Sans',sans-serif">F4 · Interactive threat relationship graph</span></div>
+    </div>
+    <div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">Neon Postgres · {{ nodeCount }} nodes · {{ edgeCount }} relationships shown</div>
+  </div>
+  <div style="display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid #d9d9d9;border-radius:8px;padding:8px 14px;flex:none">
+    <span style="font:600 12px 'IBM Plex Sans',sans-serif;color:#556b82">Show node types</span>
+    <sc-for list="{{ typeToggles }}" as="t" hint-placeholder-count="5">
+      <button onClick="{{ t.pick }}" style="{{ t.style }}"><svg width="16" height="16" viewBox="-21 -21 42 42"><path d="{{ t.d }}" fill="#fff" stroke="#1d2d3e" strokeWidth="3.5"></path></svg>{{ t.label }}</button>
+    </sc-for>
+    <span style="width:1px;height:20px;background:#d9d9d9"></span>
+    <span style="font:600 12px 'IBM Plex Sans',sans-serif;color:#556b82">Severity</span>
+    <sc-for list="{{ sevLegend }}" as="s" hint-placeholder-count="4">
+      <span style="display:flex;align-items:center;gap:6px;font:500 12px 'IBM Plex Sans',sans-serif"><svg width="18" height="18" viewBox="-21 -21 42 42"><circle r="17" fill="{{ s.fill }}" stroke="#1d2d3e" strokeWidth="3" strokeDasharray="{{ s.dash }}"></circle><text textAnchor="middle" y="6" fontSize="17" fontWeight="800" fill="{{ s.ink }}">{{ s.letter }}</text></svg>{{ s.label }}</span>
+    </sc-for>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;flex:1;min-height:0">
+    <div style="position:relative;min-width:0;background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);overflow:hidden">
+      <div style="position:absolute;right:14px;top:14px;z-index:2;display:flex;flex-direction:column;background:#fff;border:1px solid #d9d9d9;border-radius:8px;overflow:hidden;box-shadow:0 2px 6px rgba(29,45,62,.12)">
+        <button onClick="{{ zoomIn }}" aria-label="Zoom in" style="width:44px;height:44px;border:0;border-bottom:1px solid #e5e5e5;background:#fff;font:500 20px 'IBM Plex Sans',sans-serif;cursor:pointer;color:#1d2d3e">+</button>
+        <button onClick="{{ zoomOut }}" aria-label="Zoom out" style="width:44px;height:44px;border:0;border-bottom:1px solid #e5e5e5;background:#fff;font:500 20px 'IBM Plex Sans',sans-serif;cursor:pointer;color:#1d2d3e">−</button>
+        <button onClick="{{ zoomReset }}" aria-label="Reset view" style="width:44px;height:44px;border:0;background:#fff;font:600 11px 'IBM Plex Sans',sans-serif;cursor:pointer;color:#1d2d3e">FIT</button>
+      </div>
+      <div onMouseMove="{{ onMove }}" onMouseUp="{{ onUp }}" onMouseLeave="{{ onUp }}" style="width:100%;height:100%;background-color:#fff;background-image:radial-gradient(#cfd5db 1.2px,transparent 1.2px);background-size:24px 24px;cursor:{{ cursor }}">
+        <svg width="100%" height="100%" onMouseDown="{{ bgDown }}" onWheel="{{ onWheel }}" style="display:block;user-select:none">
+          <g transform="{{ viewT }}">
+            <sc-for list="{{ edgesR }}" as="e" hint-placeholder-count="2">
+              <g opacity="{{ e.op }}">
+                <line x1="{{ e.x1 }}" y1="{{ e.y1 }}" x2="{{ e.x2 }}" y2="{{ e.y2 }}" stroke="{{ e.stroke }}" strokeWidth="{{ e.sw }}" strokeDasharray="{{ e.dash }}"></line>
+                <text x="{{ e.lx }}" y="{{ e.ly }}" textAnchor="middle" fontSize="12" fontWeight="600" fill="#0040b0" stroke="#fff" strokeWidth="5" paintOrder="stroke" opacity="{{ e.lop }}">{{ e.label }}</text>
+              </g>
+            </sc-for>
+            <sc-for list="{{ nodesR }}" as="n" hint-placeholder-count="2">
+              <g transform="{{ n.t }}" opacity="{{ n.op }}" onMouseDown="{{ n.down }}" style="cursor:grab">
+                <circle r="30" fill="#e8f1fd" stroke="#0070f2" strokeWidth="2" opacity="{{ n.ring }}"></circle>
+                <path d="{{ n.d }}" fill="{{ n.fill }}" stroke="#1d2d3e" strokeWidth="2.5" strokeDasharray="{{ n.dash }}"></path>
+                <text textAnchor="middle" y="5" fontSize="14" fontWeight="800" fill="{{ n.ink }}" style="pointer-events:none">{{ n.letter }}</text>
+                <text textAnchor="middle" y="36" fontSize="12" fontWeight="600" fill="#1d2d3e" stroke="#fff" strokeWidth="4" paintOrder="stroke" style="pointer-events:none">{{ n.label }}</text>
+              </g>
+            </sc-for>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <aside style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);overflow:auto;display:flex;flex-direction:column">
+      <div style="padding:16px 18px;border-bottom:1px solid #e5e5e5">
+        <div style="font:600 12px 'IBM Plex Sans',sans-serif;color:#556b82;letter-spacing:.04em">SELECTED NODE · {{ sel.typeLabel }}</div>
+        <div style="font:600 20px/1.2 'IBM Plex Sans',sans-serif;margin:6px 0 10px;word-break:break-word">{{ sel.label }}</div>
+        <span style="{{ sel.sevStyle }}">{{ sel.sevGlyph }} {{ sel.sevLabel }}</span>
+      </div>
+      <div style="padding:14px 18px;border-bottom:1px solid #e5e5e5;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font:400 13px 'IBM Plex Sans',sans-serif">
+        <span style="color:#556b82">Source</span><b style="font-weight:600">{{ sel.source }}</b>
+        <span style="color:#556b82">Detail</span><span>{{ sel.detail }}</span>
+        <span style="color:#556b82">Connections</span><b style="font-weight:600">{{ sel.count }}</b>
+      </div>
+      <div style="padding:14px 18px 6px;font:600 13px 'IBM Plex Sans',sans-serif">Related items</div>
+      <div style="padding:0 8px 12px">
+        <sc-for list="{{ related }}" as="r" hint-placeholder-count="4">
+          <button onClick="{{ r.pick }}" style="display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:9px 10px;cursor:pointer;font:400 13px 'IBM Plex Sans',sans-serif;color:#1d2d3e" style-hover="background:#f5f6f7">
+            <svg width="20" height="20" viewBox="-21 -21 42 42"><path d="{{ r.d }}" fill="#fff" stroke="#1d2d3e" strokeWidth="3"></path></svg>
+            <span><b style="font-weight:600">{{ r.label }}</b><br><span style="color:#556b82;font-size:12px">{{ r.rel }}</span></span>
+            <span style="{{ r.sevStyle }}">{{ r.sevGlyph }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="margin-top:auto;padding:12px 18px;border-top:1px solid #e5e5e5;background:#fafafa;font:400 12px/1.5 'IBM Plex Sans',sans-serif;color:#556b82">Drag nodes to rearrange · drag the canvas to pan · scroll or use +/− to zoom · click a node to inspect</div>
+    </aside>
+  </div>
+</section>
+</sc-if>
+
+<!-- SEARCH -->
+<sc-if value="{{ isSearch }}" hint-placeholder-val="{{ false }}">
+<section style="padding:20px 24px 32px;display:flex;flex-direction:column;gap:16px">
+  <div>
+    <div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">Home / Search</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:4px"><h1 style="font:600 24px/1.2 'IBM Plex Sans',sans-serif;margin:0">Search</h1><span style="background:#e8f1fd;color:#0040b0;border-radius:4px;padding:2px 8px;font:600 12px 'IBM Plex Sans',sans-serif">F5 · Search IPs, domains, malware and CVEs</span></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #89919a;border-radius:8px;max-width:760px;padding:0 16px;height:48px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#556b82" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+    <input value="{{ query }}" onInput="{{ onQuery }}" placeholder="Search an IP, domain, malware name or CVE ID" style="flex:1;border:0;outline:0;background:transparent;height:46px;font:400 15px 'IBM Plex Sans',sans-serif;color:#1d2d3e">
+  </div>
+  <div style="display:inline-flex;border:1px solid #89919a;border-radius:6px;overflow:hidden;align-self:flex-start"><sc-for list="{{ searchSeg }}" as="o" hint-placeholder-count="5"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+  <div style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);overflow:hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #e5e5e5"><h2 style="font:600 16px 'IBM Plex Sans',sans-serif;margin:0">Results ({{ resultCount }})</h2><span style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">Searches Neon Postgres</span></div>
+    <sc-for list="{{ results }}" as="r" hint-placeholder-count="6">
+      <div style="display:grid;grid-template-columns:120px minmax(0,1fr) 130px 160px 140px;gap:16px;align-items:center;padding:12px 18px;border-top:1px solid #eef0f2;font:400 14px 'IBM Plex Sans',sans-serif">
+        <span style="display:flex;align-items:center;gap:8px;font-weight:600"><svg width="20" height="20" viewBox="-21 -21 42 42"><path d="{{ r.d }}" fill="#fff" stroke="#1d2d3e" strokeWidth="3"></path></svg>{{ r.typeLabel }}</span>
+        <span><b style="font-weight:600;font-size:15px">{{ r.label }}</b><br><span style="color:#556b82;font-size:13px">{{ r.detail }}</span></span>
+        <span style="{{ r.sevStyle }};justify-self:start">{{ r.sevGlyph }} {{ r.sevLabel }}</span>
+        <span>{{ r.source }}</span>
+        <button onClick="{{ r.open }}" style="{{ r.btnStyle }}">{{ r.btnLabel }}</button>
+      </div>
+    </sc-for>
+    <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}"><div style="padding:32px 18px;color:#556b82">{{ searchMsg }}</div></sc-if>
+  </div>
+</section>
+</sc-if>
+
+<!-- ANALYTICS -->
+<sc-if value="{{ isAnalytics }}" hint-placeholder-val="{{ false }}">
+<section style="padding:20px 24px 32px;display:flex;flex-direction:column;gap:16px">
+  <div>
+    <div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">Home / Analytics</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:4px"><h1 style="font:600 24px/1.2 'IBM Plex Sans',sans-serif;margin:0">Analytics and trends</h1><span style="background:#e8f1fd;color:#0040b0;border-radius:4px;padding:2px 8px;font:600 12px 'IBM Plex Sans',sans-serif">F6 · Threat analytics and trends</span></div>
+  </div>
+  <div style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);padding:16px 18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div><h2 style="font:600 16px 'IBM Plex Sans',sans-serif;margin:0">New threats per day, by severity</h2><div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82;margin-top:2px">New CVEs by NVD publication date · last 30 days</div></div>
+    <div style="display:inline-flex;border:1px solid #89919a;border-radius:6px;overflow:hidden"><sc-for list="{{ trendSeg }}" as="o" hint-placeholder-count="5"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></div>
+    <svg viewBox="0 0 1000 330" width="100%" style="display:block;margin-top:8px">
+      <sc-for list="{{ yTicks }}" as="t" hint-placeholder-count="5"><g><line x1="40" x2="880" y1="{{ t.y }}" y2="{{ t.y }}" stroke="#d9d9d9"></line><text x="30" y="{{ t.ty }}" textAnchor="end" fontSize="12" fill="#556b82">{{ t.v }}</text></g></sc-for>
+      <sc-for list="{{ xTicks }}" as="t" hint-placeholder-count="5"><text x="{{ t.x }}" y="318" textAnchor="middle" fontSize="12" fill="#556b82">{{ t.v }}</text></sc-for>
+      <line x1="40" x2="880" y1="290" y2="290" stroke="#89919a"></line>
+      <sc-for list="{{ series }}" as="s" hint-placeholder-count="4"><g><polyline points="{{ s.pts }}" fill="none" stroke="{{ s.stroke }}" strokeWidth="{{ s.sw }}" strokeDasharray="{{ s.dash }}"></polyline><text x="890" y="{{ s.ly }}" fontSize="13" fontWeight="600" fill="#1d2d3e">{{ s.glyph }} {{ s.label }}</text></g></sc-for>
+    </svg>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px">
+    <div style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);padding:16px 18px">
+      <h2 style="font:600 16px 'IBM Plex Sans',sans-serif;margin:0 0 14px">Tracked indicators by type</h2>
+      <sc-for list="{{ typeBars }}" as="b" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:90px minmax(0,1fr) 44px;gap:12px;align-items:center;margin-bottom:10px;font:500 13px 'IBM Plex Sans',sans-serif"><span>{{ b.label }}</span><div style="background:#eef0f2;height:20px;border-radius:3px"><div style="background:#0070f2;height:20px;border-radius:3px;width:{{ b.w }}"></div></div><span style="font-variant-numeric:tabular-nums;text-align:right">{{ b.v }}</span></div></sc-for>
+    </div>
+    <div style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);padding:16px 18px">
+      <h2 style="font:600 16px 'IBM Plex Sans',sans-serif;margin:0 0 14px">Records by data source</h2>
+      <sc-for list="{{ srcBars }}" as="b" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:110px minmax(0,1fr) 52px;gap:12px;align-items:center;margin-bottom:10px;font:500 13px 'IBM Plex Sans',sans-serif"><span>{{ b.label }}</span><div style="background:#eef0f2;height:20px;border-radius:3px"><div style="background:#1d2d3e;height:20px;border-radius:3px;width:{{ b.w }}"></div></div><span style="font-variant-numeric:tabular-nums;text-align:right">{{ b.v }}</span></div></sc-for>
+    </div>
+  </div>
+</section>
+</sc-if>
+
+<!-- REPORTS -->
+<sc-if value="{{ isReports }}" hint-placeholder-val="{{ false }}">
+<section style="padding:20px 24px 32px;display:flex;flex-direction:column;gap:16px">
+  <div>
+    <div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">Home / Reports</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:4px"><h1 style="font:600 24px/1.2 'IBM Plex Sans',sans-serif;margin:0">Reports</h1><span style="background:#e8f1fd;color:#0040b0;border-radius:4px;padding:2px 8px;font:600 12px 'IBM Plex Sans',sans-serif">F7 · Automated threat intelligence reports</span></div>
+    <div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82;margin-top:6px">Generated automatically from collected data. A new report is generated every day at 10:00 UTC.</div>
+  </div>
+  <div style="display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start">
+    <div style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);overflow:hidden">
+      <sc-for list="{{ reports }}" as="r" hint-placeholder-count="5"><button onClick="{{ r.pick }}" style="{{ r.style }}"><span style="font:600 14px/1.3 'IBM Plex Sans',sans-serif">{{ r.title }}</span><span style="font:400 12px 'IBM Plex Sans',sans-serif;color:#556b82">Generated {{ r.gen }} · automatic</span></button></sc-for>
+    </div>
+    <article style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);padding:28px 36px">
+      <div style="font:600 12px 'IBM Plex Sans',sans-serif;letter-spacing:.04em;color:#556b82">THREATPULSE · AUTOMATICALLY GENERATED</div>
+      <h2 style="font:600 26px/1.2 'IBM Plex Sans',sans-serif;margin:8px 0 4px">{{ rep.title }}</h2>
+      <div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">Generated {{ rep.gen }}</div>
+      <h3 style="font:600 15px 'IBM Plex Sans',sans-serif;margin:24px 0 10px;padding-top:14px;border-top:1px solid #e5e5e5">1 · Summary</h3>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px"><sc-for list="{{ rep.nums }}" as="n" hint-placeholder-count="3"><div style="padding:12px 14px;background:#f5f6f7;border-radius:6px"><div style="font:300 30px 'IBM Plex Sans',sans-serif">{{ n.v }}</div><div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">{{ n.l }}</div></div></sc-for></div>
+      <h3 style="font:600 15px 'IBM Plex Sans',sans-serif;margin:24px 0 6px;padding-top:14px;border-top:1px solid #e5e5e5">2 · Critical items</h3>
+      <sc-for list="{{ rep.crit }}" as="c" hint-placeholder-count="4"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #eef0f2;font:500 14px 'IBM Plex Sans',sans-serif"><span>{{ c.label }} <span style="color:#556b82;font-weight:400">· {{ c.typeLabel }}</span></span><span style="{{ c.sevStyle }}">{{ c.sevGlyph }} {{ c.sevLabel }}</span></div></sc-for>
+      <h3 style="font:600 15px 'IBM Plex Sans',sans-serif;margin:24px 0 6px;padding-top:14px;border-top:1px solid #e5e5e5">3 · Connected threats</h3>
+      <sc-for list="{{ rep.rels }}" as="r" hint-placeholder-count="4"><div style="padding:8px 0;border-bottom:1px solid #eef0f2;font:400 14px 'IBM Plex Sans',sans-serif"><b style="font-weight:600">{{ r.a }}</b> <span style="color:#556b82">{{ r.rel }}</span> <b style="font-weight:600">{{ r.b }}</b></div></sc-for>
+      <h3 style="font:600 15px 'IBM Plex Sans',sans-serif;margin:24px 0 6px;padding-top:14px;border-top:1px solid #e5e5e5">4 · Sources</h3>
+      <div style="font:400 14px 'IBM Plex Sans',sans-serif">CISA KEV · NVD · MITRE ATT&amp;CK · abuse.ch Feodo Tracker</div>
+    </article>
+  </div>
+</section>
+</sc-if>
+
+
+<!-- PROJECTS -->
+<sc-if value="{{ isProjects }}" hint-placeholder-val="{{ false }}">
+<section style="padding:20px 24px 32px;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div>
+      <div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">Home / Projects</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:4px"><h1 style="font:600 24px/1.2 'IBM Plex Sans',sans-serif;margin:0">Projects &amp; stack watchlist</h1><span style="background:#e8f1fd;color:#0040b0;border-radius:4px;padding:2px 8px;font:600 12px 'IBM Plex Sans',sans-serif">F8 ? Exploitation alerts &amp; remediation</span></div>
+      <div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82;margin-top:6px">Add multiple projects and their languages. When exploitation is found, ThreatPulse triggers an email alert with remediation steps and CVE sources.</div>
+    </div>
+    <button onClick="{{ scanProjects }}" style="background:#fff;border:1px solid #0070f2;color:#0064d9;border-radius:6px;padding:8px 14px;font:600 13px 'IBM Plex Sans',sans-serif;cursor:pointer">Scan all &amp; trigger emails</button>
+  </div>
+
+  <div style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);padding:16px 18px">
+    <h2 style="font:600 16px 'IBM Plex Sans',sans-serif;margin:0 0 12px">Add project</h2>
+    <div style="display:grid;grid-template-columns:minmax(160px,1fr) 190px minmax(180px,1.2fr) minmax(180px,1fr) auto;gap:10px;align-items:center">
+      <input value="{{ pName }}" onInput="{{ onPName }}" placeholder="Project name (e.g. Billing API)" style="height:36px;border:1px solid #89919a;border-radius:6px;padding:0 12px;font:400 14px 'IBM Plex Sans',sans-serif;box-sizing:border-box">
+      <select value="{{ pLang }}" onChange="{{ onPLang }}" style="height:36px;border:1px solid #89919a;border-radius:6px;padding:0 10px;font:400 14px 'IBM Plex Sans',sans-serif;background:#fff;color:#1d2d3e;box-sizing:border-box">
+        <sc-for list="{{ langOpts }}" as="l" hint-placeholder-count="6"><option value="{{ l }}">{{ l }}</option></sc-for>
+      </select>
+      <input value="{{ pPkgs }}" onInput="{{ onPPkgs }}" placeholder="Packages / keywords (e.g. django, openssl)" style="height:36px;border:1px solid #89919a;border-radius:6px;padding:0 12px;font:400 14px 'IBM Plex Sans',sans-serif;box-sizing:border-box">
+      <input value="{{ pEmail }}" onInput="{{ onPEmail }}" placeholder="Alert email (optional)" style="height:36px;border:1px solid #89919a;border-radius:6px;padding:0 12px;font:400 14px 'IBM Plex Sans',sans-serif;box-sizing:border-box">
+      <button onClick="{{ addProject }}" style="height:36px;border:0;border-radius:6px;background:#0070f2;color:#fff;padding:0 16px;font:600 13px 'IBM Plex Sans',sans-serif;cursor:pointer;white-space:nowrap">Add project</button>
+    </div>
+    <sc-if value="{{ hasProjMsg }}" hint-placeholder-val="{{ false }}"><div style="margin-top:10px;font:500 13px 'IBM Plex Sans',sans-serif;color:#0a6a3a">{{ projMsg }}</div></sc-if>
+    <sc-if value="{{ hasProjErr }}" hint-placeholder-val="{{ false }}"><div style="margin-top:10px;font:500 13px 'IBM Plex Sans',sans-serif;color:#bb0000">{{ projErr }}</div></sc-if>
+  </div>
+
+  <div style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);overflow:hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid #e5e5e5"><h2 style="font:600 16px 'IBM Plex Sans',sans-serif;margin:0">Monitored projects ({{ projCount }})</h2><span style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">Matched against CISA KEV &amp; critical/high CVEs</span></div>
+    <sc-for list="{{ projRows }}" as="p" hint-placeholder-count="3">
+      <div style="display:grid;grid-template-columns:minmax(140px,1fr) 160px minmax(140px,1fr) minmax(160px,1fr) 90px;gap:12px;align-items:center;padding:12px 18px;border-top:1px solid #eef0f2;font:400 14px 'IBM Plex Sans',sans-serif">
+        <b style="font-weight:600">{{ p.name }}</b>
+        <span style="background:#e8f1fd;color:#0040b0;border-radius:4px;padding:2px 8px;font:600 12px 'IBM Plex Sans',sans-serif;justify-self:start">{{ p.language }}</span>
+        <span style="color:#556b82;font-size:13px">{{ p.packagesLabel }}</span>
+        <span style="color:#556b82;font-size:13px">{{ p.notify_email }}</span>
+        <button onClick="{{ p.remove }}" style="background:#fff;border:1px solid #d9d9d9;color:#bb0000;border-radius:6px;padding:5px 10px;font:600 12px 'IBM Plex Sans',sans-serif;cursor:pointer">Remove</button>
+      </div>
+    </sc-for>
+    <sc-if value="{{ noProjects }}" hint-placeholder-val="{{ false }}"><div style="padding:20px 18px;color:#556b82">No projects added yet. Add your first project above to monitor its language and packages.</div></sc-if>
+  </div>
+
+  <div style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);overflow:hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid #e5e5e5"><h2 style="font:600 16px 'IBM Plex Sans',sans-serif;margin:0">Detected vulnerabilities &amp; how to fix ({{ findingCount }})</h2><span style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">Includes remediation steps &amp; CVE sources</span></div>
+    <sc-for list="{{ projFindings }}" as="f" hint-placeholder-count="4">
+      <div style="padding:16px 18px;border-top:1px solid #eef0f2;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <b style="font-size:15px">{{ f.cveId }}</b>
+          <span style="{{ f.sevStyle }}">{{ f.sevGlyph }} {{ f.sevLabel }}</span>
+          <sc-if value="{{ f.kev }}" hint-placeholder-val="{{ false }}"><span style="background:#bb0000;color:#fff;border-radius:4px;padding:2px 8px;font:600 11px 'IBM Plex Sans',sans-serif">EXPLOITED ? CISA KEV</span></sc-if>
+          <span style="background:#f5f6f7;color:#1d2d3e;border-radius:4px;padding:2px 8px;font:600 12px 'IBM Plex Sans',sans-serif">{{ f.projectName }} ? {{ f.language }}</span>
+          <span style="color:#556b82;font-size:12px">Matched: {{ f.matchedText }}</span>
+          <button onClick="{{ f.open }}" style="margin-left:auto;background:#fff;border:1px solid #0070f2;color:#0064d9;border-radius:6px;padding:5px 10px;font:600 12px 'IBM Plex Sans',sans-serif;cursor:pointer">Open in graph</button>
+        </div>
+        <div style="font:400 14px/1.45 'IBM Plex Sans',sans-serif;color:#1d2d3e">{{ f.description }}</div>
+        <div style="background:#f5f6f7;border-left:3px solid #0070f2;padding:10px 12px;border-radius:0 6px 6px 0;font:400 13px/1.45 'IBM Plex Sans',sans-serif"><b style="font-weight:600;color:#0040b0">How to fix:</b> {{ f.howToFix }}</div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:500 13px 'IBM Plex Sans',sans-serif">
+          <span style="color:#556b82">CVE sources:</span>
+          <sc-for list="{{ f.sources }}" as="src" hint-placeholder-count="3"><a href="{{ src.url }}" target="_blank" rel="noopener noreferrer" style="color:#0064d9;text-decoration:none;font-weight:600">{{ src.name }} ?</a></sc-for>
+        </div>
+      </div>
+    </sc-for>
+    <sc-if value="{{ noFindings }}" hint-placeholder-val="{{ false }}"><div style="padding:20px 18px;color:#556b82">No matching exploited or critical/high CVEs found for your monitored projects yet.</div></sc-if>
+  </div>
+
+  <div style="background:#fff;border:1px solid #d9d9d9;border-radius:8px;box-shadow:0 1px 2px rgba(29,45,62,.06);overflow:hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid #e5e5e5"><h2 style="font:600 16px 'IBM Plex Sans',sans-serif;margin:0">Triggered email alerts ({{ emailCount }})</h2><span style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82">Automatically triggered when exploitation is detected</span></div>
+    <sc-for list="{{ emailRows }}" as="em" hint-placeholder-count="3">
+      <div style="display:grid;grid-template-columns:130px 160px minmax(0,1fr) 220px;gap:12px;align-items:center;padding:10px 18px;border-top:1px solid #eef0f2;font:400 13px 'IBM Plex Sans',sans-serif">
+        <b style="font-weight:600">{{ em.cve_id }}</b>
+        <span style="color:#556b82">{{ em.recipient }}</span>
+        <span>{{ em.subject }}</span>
+        <span style="color:#0a6a3a;font-weight:600;justify-self:end">{{ em.status }}</span>
+      </div>
+    </sc-for>
+    <sc-if value="{{ noEmails }}" hint-placeholder-val="{{ false }}"><div style="padding:20px 18px;color:#556b82">No email alerts triggered yet.</div></sc-if>
+  </div>
+</section>
+</sc-if>
+
+</main>
+</div>
+
+<!-- DETAIL DRAWER -->
+<sc-if value="{{ drawerOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;inset:48px 0 0 0;z-index:50;display:flex;justify-content:flex-end">
+  <div onClick="{{ closeDrawer }}" style="position:absolute;inset:0;background:rgba(29,45,62,.4)"></div>
+  <aside style="position:relative;width:440px;max-width:100%;background:#fff;height:100%;overflow:auto;box-shadow:-4px 0 16px rgba(29,45,62,.2);display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 24px;border-bottom:1px solid #e5e5e5">
+      <div><div style="font:600 12px 'IBM Plex Sans',sans-serif;color:#556b82;letter-spacing:.04em">{{ drawer.kind }}</div><div style="font:600 22px/1.25 'IBM Plex Sans',sans-serif;margin:6px 0 10px">{{ drawer.title }}</div><span style="{{ drawer.sevStyle }}">{{ drawer.sevGlyph }} {{ drawer.sevLabel }}</span></div>
+      <button onClick="{{ closeDrawer }}" aria-label="Close" style="width:36px;height:36px;border:0;border-radius:6px;background:#f5f6f7;cursor:pointer;font:500 20px 'IBM Plex Sans',sans-serif;color:#1d2d3e;flex:none">×</button>
+    </div>
+    <div style="padding:16px 24px;display:grid;grid-template-columns:130px 1fr;gap:10px 16px;font:400 14px 'IBM Plex Sans',sans-serif;border-bottom:1px solid #e5e5e5">
+      <sc-for list="{{ drawer.rows }}" as="r" hint-placeholder-count="6"><span style="color:#556b82">{{ r.k }}</span><span style="font-weight:500">{{ r.v }}</span></sc-for>
+    </div>
+    <div style="padding:16px 24px 6px;font:600 14px 'IBM Plex Sans',sans-serif">Related items in graph</div>
+    <div style="padding:0 16px 16px">
+      <sc-for list="{{ drawer.related }}" as="r" hint-placeholder-count="3">
+        <button onClick="{{ r.pick }}" style="display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:10px;cursor:pointer;font:400 13px 'IBM Plex Sans',sans-serif;color:#1d2d3e" style-hover="background:#f5f6f7">
+          <svg width="20" height="20" viewBox="-21 -21 42 42"><path d="{{ r.d }}" fill="#fff" stroke="#1d2d3e" strokeWidth="3"></path></svg>
+          <span><b style="font-weight:600">{{ r.label }}</b><br><span style="color:#556b82;font-size:12px">{{ r.rel }}</span></span>
+          <span style="{{ r.sevStyle }}">{{ r.sevGlyph }}</span>
+        </button>
+      </sc-for>
+      <sc-if value="{{ drawer.noRel }}" hint-placeholder-val="{{ false }}"><div style="padding:8px 10px;color:#556b82;font:400 13px 'IBM Plex Sans',sans-serif">This item is not in the graph.</div></sc-if>
+    </div>
+    <div style="margin-top:auto;padding:16px 24px;border-top:1px solid #e5e5e5;display:flex;gap:12px">
+      <button onClick="{{ drawer.open }}" style="{{ drawer.openStyle }}">Open in graph</button>
+      <button onClick="{{ closeDrawer }}" style="background:#fff;border:1px solid #89919a;color:#1d2d3e;border-radius:6px;padding:0 18px;height:40px;font:600 14px 'IBM Plex Sans',sans-serif;cursor:pointer">Close</button>
+    </div>
+  </aside>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const SEV = {
+  critical: { g: '■', l: 'CRITICAL', L: 'C', fill: '#bb0000', ink: '#fff', dash: '0', st: 'background:#bb0000;color:#fff;border:1px solid #bb0000;' },
+  high: { g: '▲', l: 'HIGH', L: 'H', fill: '#f58b00', ink: '#1d2d3e', dash: '0', st: 'background:#fff1e0;color:#7a3a00;border:1px solid #e9730c;' },
+  medium: { g: '◆', l: 'MEDIUM', L: 'M', fill: '#ffe08a', ink: '#1d2d3e', dash: '5 3', st: 'background:#fff9db;color:#5e4700;border:1px dashed #b38600;' },
+  low: { g: '●', l: 'LOW', L: 'L', fill: '#fff', ink: '#1d2d3e', dash: '1 3', st: 'background:#eef0f2;color:#354a5f;border:1px dotted #556b82;' }
+};
+const F = "'IBM Plex Sans',sans-serif";
+const sevOf = x => SEV[x] ? x : 'medium';
+const sevStyle = s => "display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:4px;font:600 12px/18px " + F + ";white-space:nowrap;" + SEV[sevOf(s)].st;
+const sv = s => ({ sevStyle: sevStyle(s), sevGlyph: SEV[sevOf(s)].g, sevLabel: SEV[sevOf(s)].l });
+const TYPES = {
+  threat: { l: 'Threat group', d: 'M-17,0L-8.5,-14.7H8.5L17,0L8.5,14.7H-8.5Z' },
+  cve: { l: 'CVE', d: 'M-14,-14H14V14H-14Z' },
+  malware: { l: 'Malware', d: 'M0,-18L17,14H-17Z' },
+  ip: { l: 'IP', d: 'M-16,0a16,16 0 1,0 32,0a16,16 0 1,0 -32,0' },
+  domain: { l: 'Domain', d: 'M0,-19L19,0L0,19L-19,0Z' },
+  technique: { l: 'Technique', d: 'M-16,-10H16V10H-16Z' },
+  weakness: { l: 'Weakness', d: 'M0,-17L16,-5L10,15H-10L-16,-5Z' },
+  product: { l: 'Product', d: 'M-15,-15H15L15,15L-15,15ZM-15,-5H15' }
+};
+const tOf = t => TYPES[t] || TYPES.cve;
+const ICONS = {
+  dash: 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',
+  cve: 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM12 8v4M12 16h.01',
+  alerts: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0',
+  graph: 'M18 5m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M6 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M18 19m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98',
+  search: 'M11 11m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M21 21l-4.3-4.3',
+  analytics: 'M3 3v18h18M18 17V9M13 17V5M8 17v-3',
+  reports: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8',
+  projects: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'
+};
+const SRC_NAMES = { kev: 'CISA KEV', nvd: 'NVD', attack: 'MITRE ATT&CK', feodo: 'abuse.ch Feodo Tracker' };
+const SRC_EVERY = { kev: 360, nvd: 120, attack: 1440, feodo: 60 };
+const pad = n => String(n).padStart(2, '0');
+const BTN = "border-radius:6px;padding:6px 12px;font:600 13px " + F + ";cursor:pointer;background:#fff;border:1px solid #0070f2;color:#0064d9;text-align:left;";
+const DIS = 'opacity:.45;pointer-events:none;border-style:dashed;';
+const seg = on => "border:0;border-right:1px solid #d9d9d9;padding:0 14px;height:32px;font:600 13px " + F + ";cursor:pointer;" + (on ? 'background:#0070f2;color:#fff;' : 'background:#fff;color:#1d2d3e;');
+const mkSeg = (labels, cur, set) => labels.map(l => ({ label: l, style: seg(cur === l), pick: () => set(l) }));
+const toD = v => { if (!v) return null; const d = new Date(String(v).replace(' ', 'T') + (/Z|[+-]\d\d:?\d\d$/.test(v) || String(v).length <= 10 ? '' : 'Z')); return isNaN(d) ? null : d; };
+const hhmm = v => { const d = toD(v); return d ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : '—'; };
+const ago = v => { const d = toD(v); if (!d) return ''; const m = Math.round((Date.now() - d) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+const fmtRun = v => { const d = toD(v); if (!d) return 'Not run yet'; const today = new Date().toDateString() === d.toDateString(); return (today ? 'Today ' : d.toISOString().slice(0, 10) + ' ') + hhmm(v); };
+const num = n => (n == null ? '—' : Number(n).toLocaleString());
+const KIND = { cve: 'CVE', ip: 'IP', domain: 'Domain', malware: 'Malware', threat: 'Threat' };
+
+class Component extends DCLogic {
+  state = { screen: 'dash', tick: 0, feedKind: 'All', user: 'User', drawer: null, drawerData: null,
+    stats: null, status: [], feed: [], seenFeed: null, alerts: [], cves: [], cveQ: '', cveSev: 'All', kevOnly: false, alertSev: 'All',
+    sel: null, gNodes: [], gEdges: [], gLoading: false, gErr: '', zoom: 0.8, px: 40, py: 30, dragging: false, hidden: [],
+    query: '', stype: 'All', results: [], searching: false, trends: null, trend: 'All', reports: [], rep: 0, repData: null, err: '',
+    languages: ['Python','JavaScript / Node.js','Java','Go','PHP','Ruby','C# / .NET','Rust','C / C++','Cloud / Containers'],
+    projects: [], projFindings: [], projEmails: [], pName: '', pLang: 'Python', pPkgs: '', pEmail: '', projMsg: '', projErr: '' };
+  drag = null;
+  async api(path) {
+    if (!this.cfg) this.cfg = await (await fetch('config.json', { cache: 'no-store' })).json();
+    const r = await fetch(this.cfg.apiUrl.replace(/\/$/, '') + path, { credentials: 'same-origin' });
+    if (r.status === 401) { window.location.href = '/login.html'; throw new Error('signed out'); }
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    return j;
+  }
+  async postApi(path, body) {
+    if (!this.cfg) this.cfg = await (await fetch('config.json', { cache: 'no-store' })).json();
+    const r = await fetch(this.cfg.apiUrl.replace(/\/$/, '') + path, {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {})
+    });
+    if (r.status === 401) { window.location.href = '/login.html'; throw new Error('signed out'); }
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    return j;
+  }
+  loadProjects = () => this.safe(this.api('/v1/projects'), j => this.setState({
+    languages: j.languages || this.state.languages, projects: j.projects || [],
+    projFindings: j.findings || [], projEmails: j.emails || []
+  }));
+  addProject = () => {
+    const s = this.state;
+    this.setState({ projMsg: '', projErr: '' });
+    this.postApi('/v1/projects', { name: s.pName, language: s.pLang, packages: s.pPkgs, notifyEmail: s.pEmail })
+      .then(j => this.setState({
+        projects: j.projects || [], projFindings: j.findings || [], projEmails: j.emails || [],
+        pName: '', pPkgs: '', projMsg: 'Project added and scanned.' + (j.triggered && j.triggered.length ? ' Triggered ' + j.triggered.length + ' email alert(s).' : '')
+      }))
+      .catch(e => this.setState({ projErr: e.message || String(e) }));
+  };
+  removeProject = id => this.postApi('/v1/projects/delete', { id })
+    .then(j => this.setState({ projects: j.projects || [], projFindings: j.findings || [], projEmails: j.emails || [], projMsg: 'Project removed.', projErr: '' }))
+    .catch(e => this.setState({ projErr: e.message || String(e) }));
+  scanProjects = () => {
+    this.setState({ projMsg: '', projErr: '' });
+    this.postApi('/v1/projects/scan', {})
+      .then(j => this.setState({
+        projects: j.projects || [], projFindings: j.findings || [], projEmails: j.emails || [],
+        projMsg: 'Scan complete. ' + (j.triggered && j.triggered.length ? 'Triggered ' + j.triggered.length + ' new email alert(s).' : 'No new exploitation alerts.')
+      }))
+      .catch(e => this.setState({ projErr: e.message || String(e) }));
+  };
+  safe = (p, f) => p.then(f).catch(e => { console.warn(e); this.setState({ err: String(e.message || e) }); });
+  refresh = () => {
+    this.safe(this.api('/v1/stats'), j => this.setState({ stats: j }));
+    this.safe(this.api('/v1/collection/status'), j => this.setState({ status: j.sources }));
+    this.safe(this.api('/v1/feed?limit=40'), j => this.setState(s => ({ feed: j.items, seenFeed: s.seenFeed || new Set(j.items.map(x => x.id)) })));
+    this.safe(this.api('/v1/alerts'), j => this.setState({ alerts: j.items }));
+  };
+  loadCves = () => {
+    const s = this.state, q = [];
+    if (s.kevOnly) q.push('kev=true');
+    if (s.cveSev !== 'All') q.push('severity=' + s.cveSev.toLowerCase());
+    if (s.cveQ.trim().length >= 3) q.push('q=' + encodeURIComponent(s.cveQ.trim()));
+    this.safe(this.api('/v1/cves?limit=200&' + q.join('&')), j => this.setState({ cves: j.items }));
+  };
+  componentDidMount() {
+    fetch('/api/auth/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(j => this.setState({ user: j.user.name || j.user.email })).catch(() => { window.location.href = '/login.html'; });
+    this.refresh(); this.loadCves();
+    this.timer = setInterval(() => { this.setState(s => ({ tick: s.tick + 1 })); if (this.state.tick % 60 === 0) this.refresh(); }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  go = k => {
+    this.setState({ screen: k, drawer: null });
+    if (k === 'analytics' && !this.state.trends) this.safe(this.api('/v1/analytics/trends?days=30'), j => this.setState({ trends: j }));
+    if (k === 'reports') this.safe(this.api('/v1/reports'), j => { this.setState({ reports: j.items }); if (j.items.length) this.pickReport(0, j.items); });
+    if (k === 'graph' && !this.state.sel) this.openNode(null);
+    if (k === 'projects') this.loadProjects();
+  };
+  pickReport = (i, list) => { const it = (list || this.state.reports)[i]; this.setState({ rep: i, repData: null }); it && this.safe(this.api('/v1/reports/' + it.id), j => this.setState({ repData: j })); };
+  openNode = reqId => {
+    this.setState({ screen: 'graph', sel: reqId, drawer: null, hidden: [], gLoading: true, gErr: '' });
+    this.api('/v1/graph?depth=2' + (reqId ? '&id=' + encodeURIComponent(reqId) : '')).catch(e => {
+      this.setState({ gLoading: false, gErr: 'Could not load the graph: ' + (e.message || e), gNodes: [], gEdges: [] });
+    }).then(j => {
+      if (!j) return;
+      const id = j.center;
+      if (!j.nodes.length) { this.setState({ gLoading: false, gErr: j.message || 'No data yet for this item.', gNodes: [], gEdges: [] }); return; }
+      const W = 1000, H = 640, cx = W / 2, cy = H / 2, pos = {};
+      const first = j.edges.filter(e => e.a === id || e.b === id).map(e => e.a === id ? e.b : e.a);
+      const firstU = [...new Set(first)];
+      pos[id] = { x: cx, y: cy };
+      firstU.forEach((n, k) => { const a = (k / Math.max(1, firstU.length)) * Math.PI * 2; pos[n] = { x: cx + Math.cos(a) * 230, y: cy + Math.sin(a) * 230, a }; });
+      const kids = {};
+      j.edges.forEach(e => { [[e.a, e.b], [e.b, e.a]].forEach(([p, c]) => { if (pos[p] && pos[p].a !== undefined && !pos[c]) (kids[p] = kids[p] || []).push(c); }); });
+      Object.entries(kids).forEach(([p, cs]) => { const base = pos[p].a; [...new Set(cs)].forEach((c, k, arr) => { if (pos[c]) return; const a = base + (k - (arr.length - 1) / 2) * 0.22; pos[c] = { x: cx + Math.cos(a) * 400, y: cy + Math.sin(a) * 400 }; }); });
+      const nodes = j.nodes.filter(n => pos[n.id]).map(n => ({ ...n, sev: sevOf(n.sev), type: TYPES[n.type] ? n.type : 'cve', x: pos[n.id].x, y: pos[n.id].y }));
+      const keep = new Set(nodes.map(n => n.id));
+      this.setState({ sel: id, gNodes: nodes, gEdges: j.edges.filter(e => keep.has(e.a) && keep.has(e.b)), gLoading: false, zoom: 0.62, px: 70, py: 40 });
+    });
+  };
+  openDrawer = (k, payload) => {
+    this.setState({ drawer: { k, ...payload }, drawerData: null });
+    const id = k === 'cve' ? payload.id : payload.a.node;
+    if (id) this.safe(this.api(k === 'cve' ? '/v1/cves/' + encodeURIComponent(id) : '/v1/nodes?id=' + encodeURIComponent(id)), j => this.setState({ drawerData: j }));
+  };
+  runSearch = () => {
+    clearTimeout(this.st);
+    this.st = setTimeout(() => {
+      const s = this.state, q = s.query.trim();
+      if (q.length < 2) { this.setState({ results: [], searching: false }); return; }
+      const t = s.stype === 'All' ? 'all' : s.stype.toLowerCase();
+      this.setState({ searching: true });
+      this.safe(this.api('/v1/search?type=' + t + '&q=' + encodeURIComponent(q)), j => this.setState({ results: j.items, searching: false }));
+    }, 350);
+  };
+  onMove = e => {
+    const d = this.drag; if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) d.moved = true;
+    d.x = e.clientX; d.y = e.clientY;
+    if (d.id) this.setState(s => ({ gNodes: s.gNodes.map(n => n.id === d.id ? { ...n, x: n.x + dx / s.zoom, y: n.y + dy / s.zoom } : n) }));
+    else this.setState(s => ({ px: s.px + dx, py: s.py + dy }));
+  };
+  onUp = () => { const d = this.drag; this.drag = null; if (d && d.id && !d.moved) this.openNode(d.id); this.setState({ dragging: false }); };
+  zoomBy = f => this.setState(s => ({ zoom: Math.min(2.5, Math.max(0.25, s.zoom * f)) }));
+  relRow = (r, pick) => ({ label: r.m_label || r.m_id, rel: tOf(r.m_type).l + ' · ' + r.rel, d: tOf(r.m_type).d, sevGlyph: SEV[sevOf(r.m_sev)].g, sevStyle: sevStyle(r.m_sev), pick: () => pick(r.m_id) });
+
+  renderVals() {
+    const s = this.state;
+    const names = [['dash','Dashboard'],['cve','CVE tracker'],['alerts','Critical alerts'],['graph','Threat graph'],['search','Search'],['analytics','Analytics'],['reports','Reports'],['projects','Projects']];
+    const nav = names.map(n => ({ icon: ICONS[n[0]], label: n[1], go: () => this.go(n[0]), style: "display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:8px;padding:0 12px;height:40px;cursor:pointer;font:" + (s.screen === n[0] ? 600 : 500) + " 14px " + F + ";" + (s.screen === n[0] ? 'background:#e8f1fd;color:#0040b0;box-shadow:inset 3px 0 0 #0070f2;' : 'background:transparent;color:#1d2d3e;') }));
+    const feodo = s.status.find(x => x.source === 'feodo'), lr = feodo && toD(feodo.lastRun);
+    const remain = lr ? Math.max(0, Math.round((lr.getTime() + 86400000 - Date.now()) / 1000)) : 0;
+    const countdown = lr ? pad(Math.floor(remain / 3600)) + 'h ' + pad(Math.floor(remain % 3600 / 60)) + 'm' : '--';
+
+    const feedAll = s.feed.filter(f => KIND[f.type]).map(f => ({ time: hhmm(f.updated), kind: KIND[f.type], text: (f.label || f.id) + (f.type === 'cve' ? (f.kev ? ' in CISA KEV' : ' updated') : ' added'), source: f.source || '', sev: sevOf(f.sev), fresh: s.seenFeed && !s.seenFeed.has(f.id) }))
+      .filter(f => s.feedKind === 'All' || f.kind === s.feedKind);
+    const feed = feedAll.slice(0, 10).map(f => ({ ...f, ...sv(f.sev), newLabel: f.fresh ? 'NEW' : '', newStyle: f.fresh ? "font:700 10px " + F + ";background:#0070f2;color:#fff;padding:1px 6px;border-radius:3px" : '' }));
+    const feedSeg = mkSeg(['All','CVE','Malware','IP','Domain','Threat'], s.feedKind, v => this.setState({ feedKind: v }));
+    const st = s.stats || {};
+    const stats = [
+      { label: 'New threats, last 24 h', value: num(st.new24h), note: 'New items in the graph', go: () => this.go('analytics') },
+      { label: 'Critical alerts, last 24 h', value: num(st.alerts24h), note: 'Raised by collection rules', go: () => this.go('alerts') },
+      { label: 'CVEs tracked', value: num(st.cves), note: 'NVD and CISA KEV', go: () => this.go('cve') },
+      { label: 'Relationships in graph', value: num(st.relationships), note: 'Neon Postgres', go: () => this.go('graph') }
+    ];
+    const allOk = s.status.length && s.status.every(x => x.ok !== false && x.loadOk !== false);
+    const pipeline = [['1','Vercel Cron','Scheduled collection'],['2','Vercel Functions','Automated ingestion'],['3','Neon Postgres','Threat data storage'],['4','Graph links','Relationship graph'],['5','Alerts','Critical threat alerts'],['6','Vercel logs','Monitoring']].map((p, i) => ({ step: i > 3 ? 'ALWAYS ON' : 'STEP ' + p[0], name: p[1], role: p[2], status: !s.status.length ? 'Checking…' : (allOk || i === 0 || i > 3 ? 'Healthy' : 'Check logs') }));
+    const srcRows = ['kev','nvd','attack','feodo'].map(k => {
+      const x = s.status.find(y => y.source === k) || {};
+      const failed = x.ok === false || x.loadOk === false, pending = !x.lastRun;
+      const loaded = x.loadedNodes != null ? num(x.loadedNodes) : (x.records != null ? num(x.records) + ' (loading)' : '—');
+      return { name: SRC_NAMES[k], last: fmtRun(x.lastRun), count: loaded,
+        status: failed ? 'Failed' : pending ? 'Waiting for first run' : 'Completed',
+        statusStyle: 'font-weight:600;color:' + (failed ? '#bb0000' : pending ? '#556b82' : '#0a6a3a') };
+    });
+
+    const openAlert = a => () => this.openDrawer('alert', { a });
+    const openCve = c => () => this.openDrawer('cve', { id: c.id });
+    const alertRows = s.alerts.map((a, i) => ({ ...a, i, sev: sevOf(a.sev), t: hhmm(a.time), ago: ago(a.time) }));
+    const topAlerts = alertRows.slice(0, 5).map(a => ({ ...sv(a.sev), time: a.t, title: a.title, detail: openAlert(a) }));
+
+    const cq = s.cveQ.trim().toLowerCase();
+    const cveList = s.cves.filter(c => !cq || (c.id + ' ' + (c.description || '')).toLowerCase().includes(cq));
+    const cves = cveList.map(c => ({ id: c.id, desc: (c.description || c.kevName || '').slice(0, 220), ...sv(c.sev), cvss: c.cvss == null ? '—' : c.cvss, kevLabel: c.kev ? 'Yes' : 'No', pub: c.published || c.kevDate || '—', detail: openCve(c), open: e => { e.stopPropagation(); this.openNode(c.id); }, btnLabel: 'View in graph', btnStyle: BTN }));
+    const aList = alertRows.filter(a => s.alertSev === 'All' || SEV[a.sev].l === s.alertSev.toUpperCase());
+    const alerts = aList.map(a => ({ ...a, ...sv(a.sev), time: a.t, related: a.related || a.source, detail: openAlert(a), open: e => { e.stopPropagation(); a.node && this.openNode(a.node); } }));
+
+    let drawer = { kind: '', title: '', sevStyle: '', sevGlyph: '', sevLabel: '', rows: [], related: [], noRel: false, open: () => {}, openStyle: '' }, drawerOpen = false;
+    if (s.drawer) {
+      drawerOpen = true;
+      const dd = s.drawerData, it = dd && dd.item;
+      const related = dd ? (dd.related || []).slice(0, 25).map(r => this.relRow(r, id => this.openNode(id))) : [];
+      const openStyle = "height:40px;border:0;border-radius:6px;background:#0070f2;color:#fff;padding:0 18px;font:600 14px " + F + ";cursor:pointer;";
+      if (s.drawer.k === 'cve') {
+        const c = it || s.cves.find(x => x.id === s.drawer.id) || { id: s.drawer.id };
+        drawer = { kind: 'CVE', title: c.id, ...sv(c.sev), rows: [{ k: 'Description', v: c.description || '—' }, { k: 'CVSS (NVD)', v: c.cvss == null ? 'Not scored yet' : String(c.cvss) }, { k: 'CISA KEV', v: c.kev ? 'Listed ' + (c.kevDate || '') : 'Not listed' }, { k: 'KEV due date', v: c.dueDate || '—' }, { k: 'Ransomware use', v: c.ransomware || '—' }, { k: 'Published', v: c.published || '—' }, { k: 'Source', v: c.source || '—' }],
+          related, noRel: !!dd && !related.length, open: () => this.openNode(c.id), openStyle };
+      } else {
+        const a = s.drawer.a;
+        drawer = { kind: 'ALERT', title: a.title, ...sv(a.sev), rows: [{ k: 'Time', v: a.t + ' (' + a.ago + ')' }, { k: 'Delivery', v: 'Shown in portal' }, { k: 'Related', v: a.related || '—' }, { k: 'Item', v: it ? (it.label + ' · ' + tOf(it.type).l) : (a.node || '—') }, { k: 'Source', v: a.source || '—' }],
+          related, noRel: !!dd && !related.length, open: () => a.node && this.openNode(a.node), openStyle: openStyle + (a.node ? '' : DIS) };
+      }
+    }
+
+    const byId = Object.fromEntries(s.gNodes.map(n => [n.id, n]));
+    const nb = {}; s.gEdges.forEach(e => { (nb[e.a] = nb[e.a] || []).push([e.b, e.rel]); (nb[e.b] = nb[e.b] || []).push([e.a, e.rel]); });
+    const vis = n => n && !s.hidden.includes(n.type);
+    const sel = byId[s.sel] || s.gNodes[0] || { id: '', type: 'cve', label: s.gLoading ? 'Loading…' : (s.gErr || 'Pick an item from the CVE tracker, alerts or search'), sev: 'low', source: '', description: '' };
+    const near = new Set([sel.id, ...(nb[sel.id] || []).map(x => x[0])]);
+    const visEdges = s.gEdges.filter(e => vis(byId[e.a]) && vis(byId[e.b]));
+    const edgesR = visEdges.map(e => { const a = byId[e.a], b = byId[e.b], hl = e.a === sel.id || e.b === sel.id; return { x1: a.x, y1: a.y, x2: b.x, y2: b.y, lx: (a.x + b.x) / 2, ly: (a.y + b.y) / 2 - 6, label: e.rel, stroke: hl ? '#0070f2' : '#89919a', sw: hl ? 3 : 1.5, dash: hl ? '0' : '6 4', op: hl ? 1 : 0.55, lop: hl ? 1 : 0 }; });
+    const visNodes = s.gNodes.filter(vis);
+    const short = t => (t || '').length > 26 ? t.slice(0, 25) + '…' : t;
+    const nodesR = visNodes.map(n => ({ t: 'translate(' + n.x + ',' + n.y + ')', d: tOf(n.type).d, fill: SEV[n.sev].fill, ink: SEV[n.sev].ink, dash: SEV[n.sev].dash, letter: SEV[n.sev].L, label: short(n.label || n.id), ring: n.id === sel.id ? 1 : 0, op: near.has(n.id) ? 1 : 0.3, down: e => { e.stopPropagation(); this.drag = { id: n.id, x: e.clientX, y: e.clientY, moved: false }; this.setState({ dragging: true }); } }));
+    const related = (nb[sel.id] || []).map(([nid, rel]) => { const n = byId[nid]; return { label: n.label || n.id, rel: tOf(n.type).l + ' · ' + rel, d: tOf(n.type).d, sevGlyph: SEV[n.sev].g, sevStyle: sevStyle(n.sev), pick: () => this.openNode(nid) }; });
+    const selV = { label: sel.label || sel.id, typeLabel: tOf(sel.type).l.toUpperCase(), ...sv(sel.sev), source: sel.source || '—', detail: (sel.description || '—').slice(0, 400), count: (nb[sel.id] || []).length };
+    const types = [...new Set(s.gNodes.map(n => n.type))];
+    const typeToggles = (types.length ? types : Object.keys(TYPES).slice(0, 5)).map(k => { const t = TYPES[k], on = !s.hidden.includes(k); return { d: t.d, label: t.l, on, style: "display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;cursor:pointer;font:600 12px " + F + ";" + (on ? 'background:#e8f1fd;border:1px solid #0070f2;color:#0040b0;' : 'background:#fff;border:1px dashed #89919a;color:#556b82;text-decoration:line-through;'), pick: () => this.setState(st => ({ hidden: st.hidden.includes(k) ? st.hidden.filter(x => x !== k) : [...st.hidden, k] })) }; });
+    const sevLegend = Object.values(SEV).map(v => ({ fill: v.fill, ink: v.ink, dash: v.dash, letter: v.L, label: v.l[0] + v.l.slice(1).toLowerCase() }));
+
+    const results = s.results.map(r => ({ type: r.type, label: r.label || r.id, detail: (r.description || '').slice(0, 160), ...sv(r.sev), source: r.source || '', d: tOf(r.type).d, typeLabel: tOf(r.type).l, open: () => this.openNode(r.id), btnLabel: 'Open in graph', btnStyle: BTN }));
+    const searchMsg = s.searching ? 'Searching…' : (s.query.trim().length < 2 ? 'Type at least 2 characters.' : 'No match.');
+
+    const tr = s.trends, days = [];
+    for (let i = 29; i >= 0; i--) days.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+    const cnt = {}; (tr ? tr.daily : []).forEach(r => { cnt[r.day + '|' + r.sev] = (cnt[r.day + '|' + r.sev] || 0) + r.c; });
+    const defs = [['critical','Critical','#bb0000',3.5,'0'],['high','High','#e9730c',2.5,'10 5'],['medium','Medium','#b38600',2.5,'2 5'],['low','Low','#556b82',2,'14 4 2 4']].filter(d => s.trend === 'All' || d[1] === s.trend).map(d => [d[0], d[1], days.map(x => cnt[x + '|' + d[0]] || 0), d[2], d[3], d[4]]);
+    const max = Math.max(4, ...defs.flatMap(d => d[2])), X = i => 40 + i * (840 / 29), Y = v => 290 - v * (260 / max);
+    const series = defs.map(d => ({ pts: d[2].map((v, i) => X(i) + ',' + Y(v)).join(' '), stroke: d[3], sw: d[4], dash: d[5], label: d[1], glyph: SEV[d[0]].g, ly: Y(d[2][29]) + 4 }));
+    const yTicks = [0, 0.25, 0.5, 0.75, 1].map(f => Math.round(max * f)).map(v => ({ y: Y(v), ty: Y(v) + 4, v }));
+    const xTicks = [0, 7, 14, 21, 29].map(i => ({ x: X(i), v: i === 29 ? 'Today' : (29 - i) + ' d ago' }));
+    const tb = (tr ? tr.byType : []).filter(b => b.type).sort((a, b) => b.c - a.c), tmax = Math.max(1, ...tb.map(b => b.c));
+    const typeBars = tb.map(b => ({ label: tOf(b.type).l, v: num(b.c), w: (b.c / tmax * 100) + '%' }));
+    const sb = (tr ? tr.bySource : []).filter(b => b.source).sort((a, b) => b.c - a.c), smax = Math.max(1, ...sb.map(b => b.c));
+    const srcBars = sb.map(b => ({ label: b.source, v: num(b.c), w: (b.c / smax * 100) + '%' }));
+
+    const reports = s.reports.map((r, i) => ({ title: 'Threat intelligence report ' + r.id, gen: r.id + ' 10:00 UTC', pick: () => this.pickReport(i), style: 'display:flex;flex-direction:column;gap:3px;width:100%;box-sizing:border-box;text-align:left;border:0;border-top:1px solid #eef0f2;padding:14px 18px;cursor:pointer;color:#1d2d3e;' + (s.rep === i ? 'background:#e8f1fd;box-shadow:inset 3px 0 0 #0070f2;' : 'background:#fff;') }));
+    const rd = s.repData;
+    const rep = rd ? { title: 'Threat intelligence report ' + rd.id, gen: (rd.generated || '').replace('T', ' ').replace('Z', ' UTC'),
+      nums: [{ v: num(rd.newThreats), l: 'New threats' }, { v: num(rd.criticalAlerts), l: 'Critical alerts' }, { v: num(rd.newRelationships), l: 'New relationships' }],
+      crit: (rd.critical || []).map(n => ({ label: n.label || n.id, typeLabel: tOf(n.type).l, ...sv(n.sev) })),
+      rels: (rd.relationships || []).map(r => ({ a: r.a, rel: r.rel, b: r.b })) }
+      : { title: s.reports.length ? 'Loading report…' : 'No report yet', gen: s.reports.length ? '' : 'The first report is generated at 10:00 UTC', nums: [], crit: [], rels: [] };
+
+    const sc = s.screen;
+    return { nav, countdown, initial: (s.user[0] || 'U').toUpperCase(),
+      signOut: () => { fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).finally(() => { window.location.href = '/login.html'; }); },
+      feed, noFeed: feed.length === 0, feedSeg, stats, pipeline, srcRows, topAlerts, goAlerts: () => this.go('alerts'),
+      cves, noCves: cves.length === 0, cveCount: cves.length, cveQ: s.cveQ,
+      onCveQ: e => { this.setState({ cveQ: e.target.value }); clearTimeout(this.ct); this.ct = setTimeout(this.loadCves, 500); },
+      kevOnly: s.kevOnly, onKev: e => { this.setState({ kevOnly: e.target.checked }, this.loadCves); },
+      cveSevSeg: mkSeg(['All','Critical','High','Medium','Low'], s.cveSev, v => this.setState({ cveSev: v }, this.loadCves)),
+      alerts, alertCount: alerts.length, alertSeg: mkSeg(['All','Critical','High'], s.alertSev, v => this.setState({ alertSev: v })),
+      drawer, drawerOpen, closeDrawer: () => this.setState({ drawer: null }),
+      isDash: sc === 'dash', isCve: sc === 'cve', isAlerts: sc === 'alerts', isGraph: sc === 'graph', isSearch: sc === 'search', isAnalytics: sc === 'analytics', isReports: sc === 'reports', isProjects: sc === 'projects',
+      nodeCount: visNodes.length, edgeCount: visEdges.length, edgesR, nodesR, related, sel: selV, typeToggles, sevLegend,
+      viewT: 'translate(' + s.px + ',' + s.py + ') scale(' + s.zoom + ')', cursor: s.dragging ? 'grabbing' : 'grab',
+      onMove: this.onMove, onUp: this.onUp,
+      bgDown: e => { this.drag = { id: null, x: e.clientX, y: e.clientY, moved: false }; this.setState({ dragging: true }); },
+      onWheel: e => this.zoomBy(e.deltaY < 0 ? 1.1 : 0.9),
+      zoomIn: () => this.zoomBy(1.2), zoomOut: () => this.zoomBy(1 / 1.2), zoomReset: () => s.sel ? this.openNode(s.sel) : null,
+      query: s.query, onQuery: e => { this.setState({ query: e.target.value }); this.runSearch(); }, results, resultCount: results.length, noResults: results.length === 0, searchMsg,
+      searchSeg: mkSeg(['All','CVE','IP','Domain','Malware'], s.stype, v => { this.setState({ stype: v }); this.runSearch(); }),
+      trendSeg: mkSeg(['All','Critical','High','Medium','Low'], s.trend, v => this.setState({ trend: v })),
+      series, yTicks, xTicks, typeBars, srcBars, reports, rep,
+      langOpts: s.languages, pName: s.pName, pLang: s.pLang, pPkgs: s.pPkgs, pEmail: s.pEmail,
+      onPName: e => this.setState({ pName: e.target.value }),
+      onPLang: e => this.setState({ pLang: e.target.value }),
+      onPPkgs: e => this.setState({ pPkgs: e.target.value }),
+      onPEmail: e => this.setState({ pEmail: e.target.value }),
+      addProject: this.addProject, scanProjects: this.scanProjects,
+      projMsg: s.projMsg, hasProjMsg: !!s.projMsg, projErr: s.projErr, hasProjErr: !!s.projErr,
+      projRows: s.projects.map(p => ({ ...p, packagesLabel: p.packages || 'Default stack keywords', remove: () => this.removeProject(p.id) })),
+      projCount: s.projects.length, noProjects: s.projects.length === 0,
+      projFindings: s.projFindings.map(f => ({ ...f, ...sv(f.sev), matchedText: (f.matched || []).join(', '), open: () => this.openNode(f.cveId) })),
+      findingCount: s.projFindings.length, noFindings: s.projFindings.length === 0,
+      emailRows: s.projEmails, emailCount: s.projEmails.length, noEmails: s.projEmails.length === 0 };
+  }
+}
+</script>
+</body>
+</html>

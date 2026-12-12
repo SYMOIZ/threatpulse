@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap">
+<style>body{margin:0;background:#f5f6f7;font-family:'IBM Plex Sans',system-ui,sans-serif;color:#1d2d3e}a{color:#0064d9}a:hover{color:#0040b0}button{font-family:inherit}button:focus-visible,input:focus-visible{outline:2px solid #0070f2;outline-offset:2px}</style>
+</helmet>
+<div style="display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:100vh;font:400 14px/1.4 'IBM Plex Sans',sans-serif;color:#1d2d3e">
+  <div style="background:#1d2d3e;color:#fff;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:12px"><div style="width:36px;height:36px;background:#0070f2;border-radius:8px;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg></div><span style="font:600 22px 'IBM Plex Sans',sans-serif">ThreatPulse</span></div>
+    <div>
+      <div style="font:300 44px/1.15 'IBM Plex Sans',sans-serif;max-width:560px">Automated Cyber Threat Intelligence Platform</div>
+      <div style="font:400 17px/1.55 'IBM Plex Sans',sans-serif;color:#c3ccd5;margin-top:18px;max-width:520px">Automatically discover and visualize the connections between cyber threats, instead of only listing them.</div>
+    </div>
+    <div style="font:400 13px/1.7 'IBM Plex Sans',sans-serif;color:#a9b4c0"><div style="font-weight:600;color:#fff">Data sources</div>CISA KEV · NVD · MITRE ATT&amp;CK · abuse.ch Feodo Tracker</div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:center;padding:32px 24px">
+    <form onSubmit="{{ signIn }}" style="width:100%;max-width:400px;background:#fff;border:1px solid #d9d9d9;border-radius:12px;padding:36px;box-shadow:0 4px 16px rgba(29,45,62,.08);display:flex;flex-direction:column;gap:18px;box-sizing:border-box">
+      <div><div style="font:600 26px 'IBM Plex Sans',sans-serif">{{ heading }}</div><div style="font:400 13px 'IBM Plex Sans',sans-serif;color:#556b82;margin-top:4px">{{ subheading }}</div></div>
+      <div style="{{ nameStyle }}"><label style="display:flex;flex-direction:column;gap:6px;font:600 13px 'IBM Plex Sans',sans-serif">Name<input value="{{ name }}" onInput="{{ onName }}" placeholder="Your name" autocomplete="name" style="height:42px;border:1px solid #89919a;border-radius:6px;padding:0 12px;font:400 14px 'IBM Plex Sans',sans-serif;color:#1d2d3e;background:#fff;width:100%;box-sizing:border-box"></label></div>
+      <label style="display:flex;flex-direction:column;gap:6px;font:600 13px 'IBM Plex Sans',sans-serif">Email<input type="email" value="{{ user }}" onInput="{{ onUser }}" placeholder="you@example.com" autocomplete="email" style="height:42px;border:1px solid #89919a;border-radius:6px;padding:0 12px;font:400 14px 'IBM Plex Sans',sans-serif;color:#1d2d3e;background:#fff"></label>
+      <label style="display:flex;flex-direction:column;gap:6px;font:600 13px 'IBM Plex Sans',sans-serif">Password<input type="password" value="{{ pass }}" onInput="{{ onPass }}" placeholder="{{ pwHint }}" autocomplete="{{ pwAuto }}" style="height:42px;border:1px solid #89919a;border-radius:6px;padding:0 12px;font:400 14px 'IBM Plex Sans',sans-serif;color:#1d2d3e;background:#fff"></label>
+      <div style="{{ errStyle }}">{{ errMsg }}</div>
+      <button type="submit" disabled="{{ busy }}" style="height:44px;border:0;border-radius:6px;background:#0070f2;color:#fff;font:600 14px 'IBM Plex Sans',sans-serif;cursor:pointer" style-hover="background:#0064d9">{{ btnLabel }}</button>
+      <button type="button" onClick="{{ toggle }}" style="background:none;border:0;color:#0064d9;font:600 13px 'IBM Plex Sans',sans-serif;cursor:pointer;padding:0;text-align:left">{{ toggleLabel }}</button>
+      <div style="font:400 12px/1.5 'IBM Plex Sans',sans-serif;color:#556b82;border-top:1px solid #e5e5e5;padding-top:14px">Passwords are hashed with scrypt. Sessions use a secure, HttpOnly cookie.</div>
+    </form>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { mode: 'login', name: '', user: '', pass: '', err: '', busy: false };
+  componentDidMount() {
+    if (new URLSearchParams(location.search).get('mode') === 'signup') this.setState({ mode: 'signup' });
+    fetch('/api/auth/me', { credentials: 'same-origin' }).then(r => { if (r.ok) window.location.href = '/'; }).catch(() => {});
+  }
+  async submit() {
+    const s = this.state, signup = s.mode === 'signup';
+    if (signup && !s.name.trim()) { this.setState({ err: 'Enter your name.' }); return; }
+    if (!s.user.trim() || !s.pass) { this.setState({ err: 'Enter your email and password.' }); return; }
+    if (signup && s.pass.length < 10) { this.setState({ err: 'Password must be at least 10 characters.' }); return; }
+    this.setState({ busy: true, err: '' });
+    try {
+      const r = await fetch('/api/auth/' + (signup ? 'signup' : 'login'), { method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: s.user.trim(), password: s.pass, name: signup ? s.name.trim() : undefined }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || ('Sign-in failed (' + r.status + ')'));
+      window.location.href = '/';
+    } catch (x) { this.setState({ busy: false, err: x.message || 'Sign-in failed' }); }
+  }
+  renderVals() {
+    const s = this.state, signup = s.mode === 'signup';
+    return {
+      heading: signup ? 'Create your account' : 'Sign in',
+      subheading: signup ? 'Free access to the ThreatPulse dashboard' : 'Access the ThreatPulse dashboard',
+      nameStyle: 'display:' + (signup ? 'block' : 'none'),
+      name: s.name, user: s.user, pass: s.pass, busy: s.busy, errMsg: s.err,
+      pwHint: signup ? 'At least 10 characters' : 'Password', pwAuto: signup ? 'new-password' : 'current-password',
+      btnLabel: s.busy ? 'Please wait…' : (signup ? 'Create account' : 'Sign in'),
+      toggleLabel: signup ? 'Already have an account? Sign in' : 'New to ThreatPulse? Create an account',
+      toggle: () => this.setState({ mode: signup ? 'login' : 'signup', err: '' }),
+      onName: e => this.setState({ name: e.target.value, err: '' }),
+      onUser: e => this.setState({ user: e.target.value, err: '' }),
+      onPass: e => this.setState({ pass: e.target.value, err: '' }),
+      errStyle: "font:600 13px 'IBM Plex Sans',sans-serif;color:#bb0000;display:" + (s.err ? 'block' : 'none'),
+      signIn: e => { e.preventDefault(); this.submit(); }
+    };
+  }
+}
+</script>
+</body>
+</html>
